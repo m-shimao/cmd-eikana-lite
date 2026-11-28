@@ -16,7 +16,7 @@
 - 目的: `.app` を組み立てて署名し、`open` で起動するとメニューバーにだけ出る状態にする。
 - ファイル: `Sources/main.swift`、`Resources/Info.plist`、`scripts/build.sh`、`CLAUDE.md`、`docs/plan.md`
 - 完了条件: `scripts/build.sh` が通り、`codesign --verify --strict` が成功する。証明書がなければ ad-hoc 署名にフォールバックし、警告を出す。
-- 人間の確認: 自己署名証明書 `cmd-eikana-lite Dev` を作る。`open build/cmd-eikana-lite.app` で起動し、Dock に出ないこと、メニューの「終了」で終わることを確かめる。`codesign -dv` で署名者を見る。
+- 人間の確認: 自己署名証明書 `cmd-eikana-lite Dev` を作る。`open build/cmd-eikana-lite.app` で起動し、Dock に出ないこと、メニューの「終了」で終わることを確かめる。`codesign -dvv` で署名者を見る（`Authority=` の行は `-dvv` 以上でないと出ない）。
 - 新しい概念:
   - `.app` バンドル: `Contents/MacOS/<実行ファイル>` と `Contents/Info.plist` を決まった配置で持つディレクトリ。Finder や `open` はこれを 1 つのアプリとして扱う。
   - Info.plist: アプリのメタデータ。`CFBundleExecutable` が実際のバイナリ名と食い違うと、起動しても何も動かない。
