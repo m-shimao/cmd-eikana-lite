@@ -1,0 +1,4 @@
+build/
+.DS_Store
+CLAUDE.local.md
+docs/devlog-draft.md
