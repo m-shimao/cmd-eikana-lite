@@ -35,6 +35,7 @@
   - TCC: プライバシー権限を管理する仕組み。権限はアプリの署名と結びつけて記録される。
   - 入力監視（ListenEvent）とアクセシビリティ（PostEvent）: 前者はキー入力を読むのに、後者は合成したイベントを送るのに必要。
   - `CGPreflight…Access` / `CGRequest…Access`: 前者は状態を返すだけ、後者は初回だけダイアログを出す。
+    - 実装で分かったこと: `CGPreflightPostEventAccess` は、プロセスの起動後に付いた権限を反映しない。アクセシビリティの状態は `AXIsProcessTrusted()` で確かめる（devlog）。
   - `x-apple.systempreferences:` の URL: システム設定の特定のページを開く。
 - 依存: PR1
 
