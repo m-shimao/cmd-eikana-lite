@@ -42,8 +42,9 @@
 ## PR3: イベントタップと単押しの判定（ログ出力のみ）
 - 目的: 判定ロジックを実装し、結果をログに出す。キーはまだ送らない。
 - ファイル: `Sources/main.swift`
-- 完了条件: ビルドが通る。権限が揃うとタップが作られ、単押しのたびにログに出る。
-- 人間の確認: `log stream --level debug --predicate 'subsystem == "io.github.m-shimao.cmd-eikana-lite"'` を見ながら、「手動テスト項目」の 2〜8 項目目（⌘+C/V/Tab/Space、⌘+クリック/スクロール、同時押し、1 秒超、Caps Lock、内蔵・外付け、スリープ復帰）を試す。
+- 完了条件: ビルドが通る。入力監視が許可されるとタップが作られ、単押しのたびにログに出る（`.listenOnly` のタップに要るのは入力監視だけ）。
+- 人間の確認: Karabiner-Elements を止めてから、`/usr/bin/log stream --level debug --predicate 'subsystem == "io.github.m-shimao.cmd-eikana-lite"'` を見ながら、「手動テスト項目」の 2〜8 項目目（⌘+C/V/Tab/Space、⌘+クリック/スクロール、同時押し、1 秒超、Caps Lock、内蔵・外付け、スリープ復帰）を試す。
+  - Karabiner はキーボードを占有して作り直したイベントを流すので、動いたままだと Karabiner の出力を判定することになる（devlog）。zsh では `log` が組み込みコマンドなので、`/usr/bin/log` と書く。
 - 新しい概念:
   - CGEventTap: OS の入力イベントの流れに差し込むフック。
   - `.cghidEventTap`: ウィンドウサーバに渡る前の HID の段で見る位置。⌘+Tab の Tab のように、システムが先に消費するキーも見えるようにするため。
