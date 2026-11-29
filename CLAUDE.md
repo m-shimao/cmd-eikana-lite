@@ -16,6 +16,7 @@
 - `CGEvent.tapCreate` は `.cghidEventTap` ＋ `.listenOnly`。状態は `refcon` 経由でクラスのインスタンスに持たせ、グローバルな可変変数は使わない。`.tapDisabledByTimeout` / `.tapDisabledByUserInput` を受けたら再有効化する。
 - 左右の判定: keyCode 55（`kVK_Command`）/ 54（`kVK_RightCommand`）。押下と解放はデバイス依存フラグ 0x08 / 0x10 で判断し、どちらも立っていなければ `.maskCommand` にフォールバックする。経過時間は `systemUptime` で測る。
 - 切り替えは `TISSelectInputSource` を使わず、keyCode 102（`kVK_JIS_Eisu`）/ 104（`kVK_JIS_Kana`）を合成して送る。`eventSourceUserData` で自分が送ったイベントを見分ける。post は `DispatchQueue.main.async` で行う。
+- 権限の状態は、入力監視を `CGPreflightListenEventAccess`、アクセシビリティを `AXIsProcessTrusted()` で確かめる。`CGPreflightPostEventAccess` は、プロセスの起動後に付いた権限を反映しない。
 - ログは判定結果だけを `.debug` で出す。⌘以外のキーコードはログに出さない。
 - `swiftc` は `-swift-version 5` でビルドする。全処理をメインスレッドで行う。
 
