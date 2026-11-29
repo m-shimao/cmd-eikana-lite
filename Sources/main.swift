@@ -41,6 +41,8 @@ private enum Side {
     }
 
     var name: String { self == .left ? "左⌘" : "右⌘" }
+    /// 単押しで送るキー。左は英数（102）、右はかな（104）。JIS キーボードのキーで、Carbon の Events.h の定数。
+    var inputSourceKey: CGKeyCode { CGKeyCode(self == .left ? kVK_JIS_Eisu : kVK_JIS_Kana) }
     var opposite: Side { self == .left ? .right : .left }
 
     /// デバイス依存フラグ（IOKit の IOLLEvent.h）。CGEventFlags の下位ビットに、左右の⌘のどちらが押されているかが入る。
@@ -54,6 +56,29 @@ private enum Side {
     func isPressed(in flags: CGEventFlags) -> Bool {
         let device = flags.rawValue & (Side.left.deviceFlag | Side.right.deviceFlag)
         return device != 0 ? flags.rawValue & deviceFlag != 0 : flags.contains(.maskCommand)
+    }
+}
+
+/// 英数・かなのキーイベントを合成して送る。
+/// TISSelectInputSource で入力ソースを直接切り替えないのは、バックグラウンドのアプリから切り替えると、
+/// メニューバーの表示だけが変わって実際の入力が変わらない不具合があるため。キーを送れば、実際のキーボードと同じ経路で切り替わる。
+private enum InputSourceKey {
+    /// 自分が送ったイベントの目印。eventSourceUserData（任意の 64bit 値）に入れ、タップで見分ける。値に意味はない。
+    static let marker: Int64 = 0x636D_6465_6B6E
+
+    /// .hidSystemState: 実際のキーボードと同じ段から来たイベントとして扱わせる。
+    /// このソースから作ったイベントには、userData が eventSourceUserData として付く。
+    private static let source: CGEventSource? = {
+        let source = CGEventSource(stateID: .hidSystemState)
+        source?.userData = marker
+        return source
+    }()
+
+    /// keyDown と keyUp を HID の段（.cghidEventTap）に流し込む。アクセシビリティの権限がないと、何も起きない。
+    static func post(for side: Side) {
+        for keyDown in [true, false] {
+            CGEvent(keyboardEventSource: source, virtualKey: side.inputSourceKey, keyDown: keyDown)?.post(tap: .cghidEventTap)
+        }
     }
 }
 
@@ -104,6 +129,9 @@ private final class CommandTap {
     }
 
     private func handle(_ type: CGEventType, _ event: CGEvent) {
+        // 自分が送った英数・かなのキーは、利用者の入力ではないので数えない。
+        // 数えると、送ったあとすぐに反対側の⌘を押したとき、そのキーで候補が取り消される。
+        if event.getIntegerValueField(.eventSourceUserData) == InputSourceKey.marker { return }
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             // OS がタップを止めると、そのことがイベントとして届く。止まっている間のイベントは見えていないので、候補も捨てる。
@@ -153,6 +181,8 @@ private final class CommandTap {
         let held = ProcessInfo.processInfo.systemUptime - candidate.downAt
         if held <= Self.maxHoldDuration {
             logger.debug("\(side.name, privacy: .public): 単押し")
+            // コールバックの中では送らず、すぐに返す。送るのは、メインの run loop がこのコールバックを終えたあと。
+            DispatchQueue.main.async { InputSourceKey.post(for: side) }
         } else {
             logRejected(side, "1 秒を超えて押していた")
         }
