@@ -82,7 +82,7 @@
   - `gui/<uid>` ドメイン: ログイン中の GUI セッション。`bootstrap` で読み込み、`bootout` で外す。
   - `RunAtLoad`: 読み込み時に起動する。
   - `KeepAlive = { SuccessfulExit = false }`: 異常終了したときだけ再起動する。
-  - `ProgramArguments` は `.app` の中のバイナリを直接指定する。launchd から起動したプロセスは責任元がアプリ自身になるので、ターミナルに権限が付く問題は起きない。PR の中で実機で確かめる。
+  - `ProgramArguments` は `.app` の中のバイナリを直接指定する。launchd から起動したプロセスは責任元がアプリ自身になるので、ターミナルに権限が付く問題は起きない（実機で確認: launchd から起動したアプリが要求すると、TCC の記録はアプリの Bundle ID で作られた）。
   - `tccutil reset <サービス> <Bundle ID>`: アンインストール後に残る権限の記録を消す。
 - 依存: PR4
 
