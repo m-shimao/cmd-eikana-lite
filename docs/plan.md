@@ -68,7 +68,7 @@
   - `CGEvent.post(tap: .cghidEventTap)`: HID の段に流し込む。
   - `eventSourceUserData`: イベントに付けられる任意の 64bit 値。自分が送ったイベントを見分けるのに使う。
   - `kVK_JIS_Eisu` = 102、`kVK_JIS_Kana` = 104（Carbon の `Events.h`）。
-  - `TISSelectInputSource` を使わない理由: バックグラウンドから切り替えると、表示だけ「あ」になる不具合があるため。
+  - `TISSelectInputSource` を使わない理由: キーを送れば、実際のキーボードで「英数」「かな」を押したときと同じ経路で切り替わるため。
   - `DispatchQueue.main.async` で送る理由: コールバックの中で送らず、すぐに返すため。
 - 依存: PR3
 

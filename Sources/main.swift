@@ -60,8 +60,7 @@ private enum Side {
 }
 
 /// 英数・かなのキーイベントを合成して送る。
-/// TISSelectInputSource で入力ソースを直接切り替えないのは、バックグラウンドのアプリから切り替えると、
-/// メニューバーの表示だけが変わって実際の入力が変わらない不具合があるため。キーを送れば、実際のキーボードと同じ経路で切り替わる。
+/// TISSelectInputSource で入力ソースを直接指定せず、キーを送る。実際のキーボードで「英数」「かな」を押したときと同じ経路で切り替えるため。
 private enum InputSourceKey {
     /// 自分が送ったイベントの目印。eventSourceUserData（任意の 64bit 値）に入れ、タップで見分ける。値に意味はない。
     static let marker: Int64 = 0x636D_6465_6B6E
